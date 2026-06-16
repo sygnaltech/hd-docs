@@ -1,0 +1,125 @@
+---
+title: Basic Features
+description: Learn about the basic features of Nextra
+---
+
+# Basic Features
+
+This page demonstrates the basic features available in Nextra 4.
+
+## Markdown Basics
+
+You can use standard Markdown syntax:
+
+### Text Formatting
+
+- **Bold text**
+- *Italic text*
+- ~~Strikethrough~~
+- `Inline code`
+- [Links](https://nextra.site)
+
+### Lists
+
+Ordered list:
+1. First item
+2. Second item
+3. Third item
+
+Unordered list:
+- Item A
+- Item B
+- Item C
+
+## Code Blocks
+
+Nextra uses Shiki for beautiful syntax highlighting:
+
+```javascript
+// JavaScript example
+function greet(name) {
+  console.log(`Hello, ${name}!`)
+}
+
+greet('World')
+```
+
+```python
+# Python example
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("World")
+```
+
+### Code Block with Filename
+
+```tsx filename="components/Button.tsx"
+export function Button({ children, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-4 py-2 bg-blue-500 text-white rounded"
+    >
+      {children}
+    </button>
+  )
+}
+```
+
+### Highlighting Lines
+
+```js {2,4-6}
+function calculate() {
+  const x = 10 // This line is highlighted
+  const y = 20
+  const sum = x + y // These lines
+  const product = x * y // are also
+  const difference = x - y // highlighted
+  return { sum, product, difference }
+}
+```
+
+## Callouts
+
+Nextra provides built-in callout components:
+
+import { Callout } from 'nextra/components'
+
+<Callout type="info">
+  This is an info callout. Use it to highlight important information.
+</Callout>
+
+<Callout type="warning">
+  This is a warning callout. Use it to warn users about potential issues.
+</Callout>
+
+<Callout type="error">
+  This is an error callout. Use it to highlight critical information.
+</Callout>
+
+## Tables
+
+| Feature | Supported | Notes |
+|---------|-----------|-------|
+| Markdown | ✅ | Full GFM support |
+| MDX | ✅ | React components in Markdown |
+| Syntax Highlighting | ✅ | Powered by Shiki |
+| Search | ✅ | Full-text search |
+| Dark Mode | ✅ | Built-in theme switching |
+
+## Blockquotes
+
+> This is a blockquote. You can use it to highlight quotes or important information.
+>
+> It can span multiple paragraphs.
+
+## Images
+
+You can add images using standard Markdown syntax:
+
+![Nextra Logo](https://nextra.site/og.jpeg)
+
+## Next Steps
+
+Continue learning about [Advanced Features](/advanced-features) →

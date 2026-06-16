@@ -1,0 +1,46 @@
+---
+title: Assets
+date: "2026-06-13T00:00:00.000Z"
+description: How images and binary assets are stored, referenced, and tracked through renames and moves.
+---
+
+# Assets
+
+## Storage convention
+
+Every HD document with binary assets has its own folder under a centralized `.hd/` directory at the workspace root. The folder hierarchy mirrors the document's path; the leaf folder is named with the document's base62 id:
+
+```
+workspace/
+├── docs/
+│   └── architecture/
+│       └── overview.hd     ← id: 7gXk2L9pM4nQ8vR1cT3bDe
+└── .hd/
+    └── docs/
+        └── architecture/
+            └── 7gXk2L9pM4nQ8vR1cT3bDe/
+                ├── image-1.png
+                └── diagram.svg
+```
+
+## How assets are referenced inside a document
+
+Inside the `.hd` file, assets are referenced by bare filename:
+
+```
+<img src="image-1.png" alt="Architecture overview" />
+```
+
+The editor and any future serve-time renderer resolve bare filenames against the document's asset folder. On save, image `src` attributes are normalized back to bare filenames so the file stays portable and the on-disk source stays clean.
+
+## What happens on common operations
+
+<table><colgroup><col /><col /></colgroup><tbody><tr><th colSpan="1" rowSpan="1"><p>Operation</p></th><th colSpan="1" rowSpan="1"><p>What the editor does</p></th></tr><tr><td colSpan="1" rowSpan="1"><p>Paste an image (clipboard or drag-drop)</p></td><td colSpan="1" rowSpan="1"><p>Saves the bytes to the document's asset folder as <code>image-N.&lt;ext&gt;</code>; inserts an <code>&lt;img&gt;</code> tag with the bare filename at the cursor.</p></td></tr><tr><td colSpan="1" rowSpan="1"><p>Rename a <code>.hd</code> file</p></td><td colSpan="1" rowSpan="1"><p>Moves the asset folder to match the new path. The document's <code>id</code> doesn't change, so internal references stay valid.</p></td></tr><tr><td colSpan="1" rowSpan="1"><p>Move a <code>.hd</code> file to a different directory</p></td><td colSpan="1" rowSpan="1"><p>Same as rename: asset folder follows the document.</p></td></tr><tr><td colSpan="1" rowSpan="1"><p>Duplicate a <code>.hd</code> file via the file explorer</p></td><td colSpan="1" rowSpan="1"><p>The copy gets a fresh <code>id</code> on first open in the editor; a new (empty) asset folder is created the first time you add an asset. The original's assets stay with the original.</p></td></tr><tr><td colSpan="1" rowSpan="1"><p>Delete a <code>.hd</code> file outside the editor</p></td><td colSpan="1" rowSpan="1"><p>The asset folder is orphaned. A "garbage-collect orphaned assets" command is planned.</p></td></tr></tbody></table>
+
+## Why folders use the id instead of the filename
+
+If asset folders were named after the document file (e.g., `.hd/docs/overview/`), renaming the document would either break asset references or require coordinated folder renames. Keying the folder by the document's `id` decouples the asset location from the filename, so renames and moves are free at the file-system level and asset references inside the document stay valid without rewrites.
+
+## Cross-document asset references
+
+The base implementation expects each document to own its assets. Cross-document references (Document A linking to an image in Document B's asset folder) are not part of the current spec; if shared assets become a recurring need, a `.hd/_shared/` convention is the likely answer.

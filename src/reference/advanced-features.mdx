@@ -1,0 +1,187 @@
+---
+title: Advanced Features
+description: Explore advanced features in Nextra 4
+---
+
+# Advanced Features
+
+Nextra 4 includes many advanced features for building rich documentation.
+
+## Steps Component
+
+Use the Steps component to create sequential guides:
+
+import { Steps } from 'nextra/components'
+
+<Steps>
+
+### Install Dependencies
+
+First, install the required packages:
+
+```bash
+npm install nextra nextra-theme-docs next react react-dom
+```
+
+### Configure Next.js
+
+Create a `next.config.mjs` file:
+
+```js filename="next.config.mjs"
+import nextra from 'nextra'
+
+const withNextra = nextra({
+  latex: true,
+  search: { codeblocks: true }
+})
+
+export default withNextra({
+  reactStrictMode: true
+})
+```
+
+### Create Your First Page
+
+Add an MDX file in your content directory.
+
+</Steps>
+
+## Tabs
+
+Display content in tabs:
+
+import { Tabs } from 'nextra/components'
+
+<Tabs items={['npm', 'pnpm', 'yarn']}>
+  <Tabs.Tab>
+    ```bash
+    npm install nextra
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```bash
+    pnpm add nextra
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```bash
+    yarn add nextra
+    ```
+  </Tabs.Tab>
+</Tabs>
+
+## Cards
+
+Create attractive card layouts:
+
+import { Cards } from 'nextra/components'
+
+<Cards>
+  <Cards.Card title="Quick Start" href="/basic-features">
+    Get started with Nextra basics →
+  </Cards.Card>
+  <Cards.Card title="Components" href="/components">
+    Explore available components →
+  </Cards.Card>
+  <Cards.Card title="GitHub" href="https://github.com/shuding/nextra">
+    View source code →
+  </Cards.Card>
+</Cards>
+
+## File Tree
+
+Show file structures:
+
+import { FileTree } from 'nextra/components'
+
+<FileTree>
+  <FileTree.Folder name="src" defaultOpen>
+    <FileTree.Folder name="app" defaultOpen>
+      <FileTree.File name="layout.tsx" />
+      <FileTree.Folder name="[[...slug]]" defaultOpen>
+        <FileTree.File name="page.tsx" />
+        <FileTree.File name="layout.tsx" />
+      </FileTree.Folder>
+    </FileTree.Folder>
+    <FileTree.Folder name="content" defaultOpen>
+      <FileTree.File name="index.mdx" />
+      <FileTree.File name="basic-features.mdx" />
+      <FileTree.File name="advanced-features.mdx" />
+    </FileTree.Folder>
+  </FileTree.Folder>
+  <FileTree.File name="next.config.mjs" />
+  <FileTree.File name="package.json" />
+</FileTree>
+
+## Math Equations
+
+Nextra supports LaTeX for mathematical expressions:
+
+Inline math: $E = mc^2$
+
+Block math:
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
+$$
+
+## Mermaid Diagrams
+
+Create diagrams using Mermaid syntax:
+
+```mermaid
+graph TD
+  A[Start] --> B{Is it working?}
+  B -->|Yes| C[Great!]
+  B -->|No| D[Debug]
+  D --> B
+  C --> E[End]
+```
+
+## Code Groups
+
+Group related code examples:
+
+```tsx filename="components/Counter.tsx"
+'use client'
+
+import { useState } from 'react'
+
+export function Counter() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>
+        Increment
+      </button>
+    </div>
+  )
+}
+```
+
+```tsx filename="app/page.tsx"
+import { Counter } from '@/components/Counter'
+
+export default function Page() {
+  return (
+    <div>
+      <h1>My Page</h1>
+      <Counter />
+    </div>
+  )
+}
+```
+
+## Custom Heading IDs
+
+You can create custom heading IDs for better anchor links:
+
+### This is a heading with custom ID [#custom-id]
+
+Link to it using: `[Link to heading](#custom-id)`
+
+## Next Steps
+
+Check out the [Components](/components) page for a complete list of available components.

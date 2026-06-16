@@ -1,0 +1,103 @@
+---
+title: Use Cases
+date: "2026-06-16"
+description: Common ways teams use HD — user-facing documentation published to external platforms, internal documentation that lives inside the codebase, and AI-collaborated working notes for project management.
+---
+
+# Use Cases
+
+HD is general-purpose — anything that benefits from richer-than-Markdown structure but doesn't need full HTML's surface area is a candidate. In practice three patterns recur often enough to call out individually. They're not mutually exclusive; a single repository commonly runs all three at once, each in its own directory with its own `hd-sync.json` (or with no sync at all).
+
+## 1\. User-facing documentation published to an external platform
+
+The canonical use case: a docs site that end users read. Authors write `.hd` files in the codebase, the WYSIWYG editor handles the formatting work, and the `/hd:sync` command publishes the result to a hosted documentation platform — currently Nextra 4, with other converters possible.
+
+**Why HD for this:**
+
+-   Docs live next to the code they describe. The same PR that changes an API can update its docs in the same diff.
+-   Tables with merged cells, multi-paragraph cells, and inline styles render cleanly — capabilities Markdown can't reach without raw HTML.
+-   The source format is portable. If you decide to swap publishing platforms, the `.hd` files don't change; only the converter does.
+-   Reviewers see real diffs in pull requests, not opaque binary documents.
+
+**Typical layout:**
+
+```
+my-repo/
+├── docs/
+│   ├── hd-sync.json          ← target = Nextra 4 repo
+│   ├── getting-started.hd
+│   ├── api-reference.hd
+│   └── troubleshooting.hd
+├── src/
+└── ...
+```
+
+See [Sync to External Platforms](/sync) for the full configuration model, including how to share a single target repo across multiple HD source projects with `routePrefix`.
+
+## 2\. Internal documentation kept inside the codebase
+
+Not every document is meant for public consumption. Architecture notes, runbooks, design rationales, decision records, onboarding guides, post-mortems — these stay inside the repository, are read by the team in VS Code (or on the GitHub web UI as source), and never get published anywhere.
+
+**Why HD for this instead of Markdown:**
+
+-   **Tables.** Decision records and architecture comparisons routinely need multi-paragraph cells, merged headers, and inline styling that GFM can't express. HD handles them natively.
+-   **Asset folders.** Diagrams, screenshots, and SVGs attach to a document automatically, with the folder following the document through renames and moves. No more `images/` directory full of files of uncertain provenance.
+-   **Document identity.** A doc keeps its `id` even when its filename changes. Links to it via id-aware tooling stay valid.
+-   **WYSIWYG editing.** The cognitive overhead of "is this raw HTML or Markdown" disappears. People who would otherwise avoid contributing because Markdown formatting feels finicky open the file and just write.
+
+No `hd-sync.json` is needed for this case — the documents are the deliverable. The VS Code extension is the entire toolchain.
+
+**Typical layout:**
+
+```
+my-repo/
+├── docs/
+│   ├── public/              ← user-facing, has hd-sync.json
+│   └── internal/            ← team-only, no sync
+│       ├── architecture.hd
+│       ├── runbook-deploy.hd
+│       └── adr-001-storage.hd
+└── ...
+```
+
+## 3\. AI-collaborated working notes for project management
+
+HD makes a good substrate for the kind of working document that's authored jointly between a human and an AI coding agent: feature plans, bug investigations, research notes, agent task logs, PR-ready writeups. The format's properties happen to match what that workflow needs:
+
+-   **Plain text on disk.** The AI agent can read, write, and edit `.hd` files with normal file tools. No special protocol.
+-   **Body-only HTML.** Far more structurally rich than Markdown, but with no `<head>`, `<script>`, or styling concerns to trip an agent up. The allow-list keeps generated content within bounds.
+-   **Tables-first.** Agent investigation output is naturally tabular: hypothesis / evidence / verdict; file / line / observation; option / pros / cons. HD lets that structure survive intact, with multi-paragraph cells when an entry needs them.
+-   **The WYSIWYG editor is where the human edits.** The agent writes; the human refines in VS Code with the same toolbar, the same paste handling, the same asset folder. The medium is identical regardless of who's authoring.
+-   **Stable identity.** A document started as "feature-X-plan.hd" and later renamed to "feature-X-implementation.hd" keeps its `id`. Links to it from a tracking system or another HD doc still resolve.
+-   **Round-tripping to Markdown.** When a section needs to land in Linear, Jira, GitHub, or Slack, **HD: Copy as Markdown** emits exactly what those platforms accept — with raw-HTML fallback for tables and other constructs they can't render.
+
+**Typical artifacts:**
+
+-   **Feature plans** — a working doc the agent updates as it explores, the human edits when direction changes, and both reference during implementation.
+-   **Bug investigation notes** — hypotheses with evidence columns, repro steps, candidate root causes. Tables-heavy by nature.
+-   **Research scratchpads** — code reading notes, library evaluations, design alternative comparisons.
+-   **Agent task logs** — long-running automation output captured as a document the human can review and edit, not a chat transcript that scrolls away.
+
+## Choosing per directory, not per repo
+
+The three patterns above are directory-level concerns. A single repository can host all three by giving each its own folder and (where applicable) its own `hd-sync.json`:
+
+```
+my-repo/
+├── docs/
+│   ├── public/                 ← use case 1: hd-sync.json → Nextra
+│   │   └── hd-sync.json
+│   ├── internal/               ← use case 2: no sync
+│   │   └── architecture.hd
+│   └── features/               ← use case 3: AI-collaborated notes
+│       └── F-042-plan.hd
+└── src/
+```
+
+The VS Code extension treats all three the same — it's a WYSIWYG editor for `.hd` files regardless of where they live. The `/hd:sync` command only operates on directories that opt in by adding an `hd-sync.json`; the others are simply edited in place.
+
+## What HD is not
+
+-   **Not a knowledge base.** HD is a document format; tools like Notion, Confluence, or a self-hosted wiki provide search, permissions, and cross-document features that HD doesn't aspire to.
+-   **Not a presentation format.** No slide model, no transitions. If you need slides, generate them from HD source via a custom converter.
+-   **Not a rendering target.** Browsers don't render `.hd` directly; the extension renders it inside VS Code, and the publish pipeline emits another format for end-user reading.

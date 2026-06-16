@@ -1,0 +1,204 @@
+---
+title: HD Format Specification
+date: "2026-06-13T00:00:00.000Z"
+description: Human-readable specification of a valid .hd file — structure, frontmatter, allowed elements, and allowed attributes.
+---
+
+# HD Format Specification
+
+This document is the human-readable specification of a valid `.hd` file. The agent-facing version with the same rules lives at `.claude/skills/hd-format/SKILL.md`.
+
+## File structure
+
+1.  **Optional YAML frontmatter** at the top of the file, fenced with `---` on its own line. No HTML comment wrapper.
+    
+2.  **One blank line** after the frontmatter is a convention for readability, not a requirement.
+    
+3.  **Body-only HTML content** follows. The file must not contain `<html>`, `<head>`, or `<body>` tags.
+    
+
+Minimal example:
+
+```
+---
+title: Getting Started
+id: 7gXk2L9pM4nQ8vR1cT3bDe
+version: 1
+---
+
+<h1>Getting Started</h1>
+<p>Welcome.</p>
+```
+
+## Frontmatter fields
+
+All fields are optional. The editor will inject `id` and `version` automatically on first open if they are absent.
+
+<table><colgroup><col /><col /><col /></colgroup><tbody><tr><th colSpan="1" rowSpan="1"><p>Field</p></th><th colSpan="1" rowSpan="1"><p>Type</p></th><th colSpan="1" rowSpan="1"><p>Notes</p></th></tr><tr><td colSpan="1" rowSpan="1"><p><code>id</code></p></td><td colSpan="1" rowSpan="1"><p>base62 string (22 chars)</p></td><td colSpan="1" rowSpan="1"><p>Per-document identifier. Stable across renames and moves; asset folders are keyed by it. Do not edit by hand — clear it to force regeneration.</p></td></tr><tr><td colSpan="1" rowSpan="1"><p><code>version</code></p></td><td colSpan="1" rowSpan="1"><p>integer</p></td><td colSpan="1" rowSpan="1"><p>HD format version the document is written against. Current: <strong>1</strong>. A missing version means "the latest version."</p></td></tr><tr><td colSpan="1" rowSpan="1"><p><code>title</code></p></td><td colSpan="1" rowSpan="1"><p>string</p></td><td colSpan="1" rowSpan="1"><p>Human-readable title.</p></td></tr><tr><td colSpan="1" rowSpan="1"><p><code>date</code></p></td><td colSpan="1" rowSpan="1"><p>ISO 8601 date or datetime</p></td><td colSpan="1" rowSpan="1"><p>Document date.</p></td></tr><tr><td colSpan="1" rowSpan="1"><p><code>author</code></p></td><td colSpan="1" rowSpan="1"><p>string</p></td><td colSpan="1" rowSpan="1"><p>Author identifier (email or handle).</p></td></tr><tr><td colSpan="1" rowSpan="1"><p><code>description</code></p></td><td colSpan="1" rowSpan="1"><p>string</p></td><td colSpan="1" rowSpan="1"><p>One-line description.</p></td></tr><tr><td colSpan="1" rowSpan="1"><p><code>tags</code></p></td><td colSpan="1" rowSpan="1"><p>list of strings</p></td><td colSpan="1" rowSpan="1"><p>Tags / categories.</p></td></tr></tbody></table>
+
+## Supported elements
+
+### Block
+
+-   `h1` through `h6`
+    
+-   `p`, `blockquote`, `pre`, `hr`, `div`
+    
+
+### Lists
+
+-   `ul`, `ol`, `li`
+    
+-   `dl`, `dt`, `dd`
+    
+
+### Tables
+
+-   `table`, `caption`
+    
+-   `thead`, `tbody`, `tfoot`
+    
+-   `tr`, `th`, `td`
+    
+-   `colgroup`, `col`
+    
+
+### Inline text
+
+-   `a`
+    
+-   `strong`, `em`, `b`, `i`, `u`, `s`
+    
+-   `code`, `kbd`, `samp`, `var`
+    
+-   `mark`, `sub`, `sup`
+    
+-   `abbr`, `cite`, `q`, `small`
+    
+-   `span`, `br`
+    
+
+### Media
+
+-   `img`, `figure`, `figcaption`
+    
+-   `svg` and its standard children for inline diagrams
+    
+
+### Sectioning
+
+-   `section`, `article`, `aside`
+    
+-   `header`, `footer`, `nav`, `main`
+    
+
+### Disclosure
+
+-   `details`, `summary`
+    
+
+## Excluded elements
+
+-   `html`, `head`, `body` — body-only rule.
+    
+-   `script`, `style` — no executable code or stylesheets.
+    
+-   `iframe`, `embed`, `object` — no embedded external content.
+    
+-   `form`, `input`, `button`, `textarea`, `select`, `label`, `fieldset` — no interactive controls.
+    
+-   `canvas`, `audio`, `video` — no programmatic graphics or media playback.
+    
+-   `meta`, `link`, `base`, `title` — head-only elements.
+    
+
+## Supported attributes
+
+### Universal (allowed on any element)
+
+-   `id`, `class`
+    
+-   `title`
+    
+-   `lang`, `dir`
+    
+-   `style` — inline only; the `<style>` tag itself is excluded
+    
+-   `data-*`
+    
+
+### Element-specific
+
+-   `a`: `href`, `target`, `rel`, `download`
+    
+-   `img`: `src`, `alt`, `width`, `height`, `loading`
+    
+-   `td`, `th`: `colspan`, `rowspan`, `scope`, `headers`
+    
+-   `ol`: `start`, `type`, `reversed`
+    
+-   `details`: `open`
+    
+-   `col`, `colgroup`: `span`
+    
+-   `code`, `pre`: `class` for syntax-language hints (e.g., `language-typescript`)
+    
+
+## Excluded attributes
+
+-   Event handlers: `onclick`, `onload`, and any `on*` attribute.
+    
+-   Form-control attributes.
+    
+-   Interactivity attributes: `contenteditable`, `draggable`, `hidden`.
+    
+
+## Markdown round-trip behavior
+
+HD's **Copy as Markdown** command converts the document to Markdown. For each allowed element, the table below records whether the conversion is lossless, lossy, or falls back to raw HTML embedded in the Markdown output.
+
+### Status legend
+
+-   **Lossless** — Markdown has a native syntax that preserves all relevant attributes.
+-   **Lossy** — Markdown can represent the element but loses some attributes (e.g., colspan, inline styles, classes).
+-   **Raw HTML** — Markdown has no equivalent; the element is emitted as raw HTML inside the Markdown output.
+
+### Element matrix
+
+| Element | MD Status | Notes |
+| --- | --- | --- |
+| `h1`–`h6` | Lossless | ATX headings (`#`...`######`). |
+| `p` | Lossless | Plain paragraph. |
+| `strong`, `b` | Lossless | Both map to `**…**`; the strong/b distinction is lost. |
+| `em`, `i` | Lossless | Both map to `*…*`; the em/i distinction is lost. |
+| `u` | Raw HTML | Markdown has no underline syntax. |
+| `s` | Raw HTML | GFM has `~~…~~` for strikethrough; turndown emits raw HTML by default. |
+| `code` (inline) | Lossless | Backticks. |
+| `pre` + `code` | Lossless | Fenced code block. `class="language-…"` is preserved as the info string. |
+| `blockquote` | Lossless | Lines prefixed with `>`. |
+| `ul`, `ol`, `li` | Lossless | Bulleted/numbered lists. `ol`'s `start` attribute is supported in GFM. |
+| `dl`, `dt`, `dd` | Raw HTML | No standard Markdown for definition lists. |
+| `a` | Lossless | `[text](href)`. `target` and `rel` are dropped. |
+| `img` | Lossy | `![alt](src)`. `width`, `height`, `loading` are dropped. |
+| `hr` | Lossless | `---`. |
+| `br` | Lossless | Backslash line break or trailing spaces. |
+| `table` (simple) | Lossy | GFM table syntax. No colspan/rowspan, no multi-paragraph cells, no inline styles. |
+| `table` (complex) | Raw HTML | Tables with colspan/rowspan, merged cells, or block content in cells are emitted as HTML. |
+| `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col` | Lossy / Raw | Follow the `table` ruling: lossy when the table is GFM-representable, raw otherwise. |
+| `div`, `span` | Raw HTML | No Markdown equivalent. |
+| `section`, `article`, `aside`, `header`, `footer`, `nav`, `main` | Raw HTML | Sectioning elements have no Markdown equivalent. |
+| `figure`, `figcaption` | Raw HTML | Markdown has no figure/caption construct. |
+| `mark` | Raw HTML | No standard Markdown for highlight. |
+| `sub`, `sup` | Raw HTML | No standard Markdown. |
+| `kbd`, `samp`, `var`, `abbr`, `cite`, `q`, `small` | Raw HTML | No Markdown equivalents. |
+| `details`, `summary` | Raw HTML | Renders inline in some Markdown flavors; turndown emits as HTML. |
+| `svg` | Raw HTML | Inline SVG passes through unchanged. |
+
+### Attributes always dropped when converting to Markdown
+
+-   Universal: `id`, `class`, `title`, `lang`, `dir`, `style`, `data-*`
+-   Anchor: `target`, `rel`, `download`
+-   Image: `width`, `height`, `loading`
+-   Table cell: `scope`, `headers`
+-   Ordered list: `type`, `reversed` (only `start` survives in GFM)
+-   `details`: `open`

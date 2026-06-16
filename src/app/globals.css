@@ -1,0 +1,6 @@
+@import '@sygnal/nextra-docs-engine/styles.css';
+
+/* Project-specific overrides */
+:root {
+  --nextra-content-width: 1400px;
+}

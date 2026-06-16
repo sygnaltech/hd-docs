@@ -1,0 +1,80 @@
+---
+title: Format Comparison
+date: "2026-06-13"
+description: Capability-by-capability comparison of HD against Markdown, HTML, and Nextra docs.
+---
+
+# Format Comparison
+
+Capability-by-capability comparison of the `.hd` format against Markdown, raw HTML, and Nextra docs (MDX-based). The Nextra column is intentionally left blank for now and will be filled in as the comparison work progresses.
+
+## Icon legend
+
+-   ✅ — supported natively
+-   ⚠️ — partial, lossy, or escape-hatch (raw HTML inside Markdown, tool-dependent, etc.)
+-   ⛔ — not supported
+-   — — not applicable to that format
+
+| Capability | .hd | Markdown | HTML | Nextra docs |
+| --- | --- | --- | --- | --- |
+| **Format basics** |
+| File extension | `.hd` | `.md` / `.markdown` | `.html` / `.htm` |  |
+| Plain-text source | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| YAML frontmatter | ✅ Yes (bare `---` fence) | ⚠️ Common but non-standard | ⛔ No (head metadata instead) |  |
+| Per-document UUID | ✅ Yes — base62, 22 chars | ⛔ No | ⛔ No |  |
+| Format version field | ✅ Yes — `version` | ⛔ No | ⚠️ Implicit (HTML5 etc.) |  |
+| **Inline content** |
+| Headings (H1–H6) | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Bold / italic | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Strikethrough | ✅ Yes (`s`) | ✅ Yes (GFM) | ✅ Yes |  |
+| Underline | ✅ Yes (`u`) | ⚠️ Raw HTML only | ✅ Yes |  |
+| Inline code | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Sub / superscript / highlight | ✅ Yes | ⚠️ Raw HTML only | ✅ Yes |  |
+| Keyboard / sample / variable spans | ✅ Yes (`kbd`, `samp`, `var`) | ⚠️ Raw HTML only | ✅ Yes |  |
+| **Block content** |
+| Paragraphs | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Blockquotes | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Code blocks (fenced) | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Code-block language hint | ✅ Yes — `class="language-…"` | ✅ Yes — info string | ✅ Yes |  |
+| Unordered / ordered lists | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Definition lists (`dl`) | ✅ Yes | ⚠️ Raw HTML only | ✅ Yes |  |
+| Horizontal rule | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Collapsible sections (`details`) | ✅ Yes | ⚠️ Raw HTML only | ✅ Yes |  |
+| **Media and diagrams** |
+| Images | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Inline SVG | ✅ Yes | ⚠️ Raw HTML only | ✅ Yes |  |
+| Figure + caption | ✅ Yes | ⚠️ Raw HTML only | ✅ Yes |  |
+| **Tables** |
+| Simple tables | ✅ Yes | ✅ Yes (GFM) | ✅ Yes |  |
+| Header row / header column toggle | ✅ Yes | ⚠️ Header row only | ✅ Yes |  |
+| `colspan` / `rowspan` | ✅ Yes | ⛔ No | ✅ Yes |  |
+| Multi-paragraph cells | ✅ Yes | ⛔ No | ✅ Yes |  |
+| Inline-styled cells | ✅ Yes | ⛔ No | ✅ Yes |  |
+| Resizable columns (in editor) | ✅ Yes | ⛔ No | ⚠️ Editor-dependent |  |
+| **Styling and attributes** |
+| Inline `style` attribute | ✅ Yes (no `<style>` tag) | ⚠️ Raw HTML only | ✅ Yes |  |
+| `class` / `id` / `data-*` | ✅ Yes | ⚠️ Some dialects (attribute syntax) | ✅ Yes |  |
+| Custom components | ⛔ No (semantic HTML only) | ⛔ No (vanilla) | ✅ Web Components |  |
+| **Editing experience** |
+| WYSIWYG editor | ✅ Yes (this VS Code extension) | ⚠️ Third-party (Typora, Obsidian, etc.) | ✅ Yes (contenteditable / various editors) |  |
+| Plain-text editable in any editor | ✅ Yes | ✅ Yes | ✅ Yes |  |
+| Paste from Markdown | ✅ Yes (auto-detect & convert) | — N/A | ⚠️ Editor-dependent |  |
+| Paste from HTML | ✅ Yes (sanitized against allow-list) | ⚠️ Tool-dependent | — N/A |  |
+| Copy as Markdown | ✅ Yes | — N/A | ⚠️ Tool-dependent |  |
+| **Rendering and interop** |
+| Renders in a browser as a single file | ⚠️ Wrapped by a server / editor | ⚠️ Needs a renderer | ✅ Yes |  |
+| Renders natively in GitHub web UI | ⛔ No (shows source) | ✅ Yes | ⛔ No (shows source) |  |
+| Paste into Notion / Slack / Linear | ⚠️ Via Copy as Markdown / HTML | ✅ Yes | ✅ Yes (varies) |  |
+| **Identity and assets** |
+| Stable doc ID independent of filename | ✅ Yes (base62) | ⛔ No (filename-based) | ⛔ No |  |
+| Standardized asset folder convention | ✅ Yes — `.hd/<mirrored-path>/<id>/` | ⚠️ Editor-dependent | ⛔ None standard |  |
+| Image paste auto-saves to folder | ✅ Yes | ⚠️ Editor-dependent | ⛔ No native |  |
+| Rename-resilient asset references | ✅ Yes (folder follows id, not name) | ⛔ No | ⛔ No |  |
+
+## Reading the matrix
+
+-   **✅ "Yes"** means the format expresses the capability natively, without escape hatches.
+-   **⚠️ "Raw HTML only"** means the capability is reachable in Markdown only by embedding literal HTML inside the document.
+-   **⚠️ "Editor-dependent"** / **"Tool-dependent"** means the format itself doesn't define behavior; whether it works hinges on which editor or pipeline you use.
+-   **⛔ "No"** means the format has no way to express the capability at all.
+-   The Nextra column is intentionally blank pending a focused capability sweep of the Nextra / MDX feature surface.

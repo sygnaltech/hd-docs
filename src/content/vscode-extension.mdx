@@ -1,0 +1,67 @@
+---
+title: VS Code Extension
+date: "2026-06-16"
+description: The HD VS Code extension — what it is, why HD authoring lives inside VS Code, and how the WYSIWYG editor integrates with the surrounding workspace.
+---
+
+# VS Code Extension
+
+The HD format is paired with a first-party Visual Studio Code extension that opens any `.hd` file in a WYSIWYG editor. The extension is the primary way HD content is authored: there's no separate desktop app to install, no web editor to log into, and no second window to keep open. You author HD documents alongside everything else in your repository — source code, configuration, scripts, other documentation — using the same editor you already have running.
+
+![The HD WYSIWYG editor open on a .hd file inside VS Code, with the workspace file explorer on the left.](/assets/vscode-extension/image-1.png)
+
+The screenshot above shows a typical setup: the VS Code file explorer on the left listing the project's `.hd` files, and the HD WYSIWYG editor on the right rendering one of them as formatted prose. The toolbar across the top of the editor pane provides the headings, formatting, list, table, link, and code-block controls. Source code, configuration, and HD documentation all live in the same workspace and switch between tabs the same way.
+
+## Why VS Code
+
+HD intentionally avoids being its own standalone editor application. Documentation work is rarely separable from the codebase it describes — the people writing it are usually the same people writing code, reviewing PRs, and editing config. Living inside VS Code means:
+
+-   **One editor, one workspace.** No tab-switching between a docs app and your code editor. The same file explorer, the same source control panel, the same terminal, the same extensions you already trust.
+-   **Source-control native.** `.hd` files are plain text, diff cleanly in `git`, and review the same way any other text file does. The extension is just the editor — the file on disk is what matters.
+-   **Workspace context is free.** The link picker, asset folders, and sync configuration all use the surrounding workspace as their natural search scope. Linking to another doc, attaching an image, or running a sync doesn't require pointing the tool at the right project — it already knows.
+-   **No second install.** If you already have VS Code, you have everything except the extension itself. Installing the extension is the only setup step.
+
+## What the extension registers
+
+The extension contributes a few things to VS Code:
+
+-   **A custom editor** for the `.hd` file extension. When you open any `.hd` file, VS Code launches the HD WYSIWYG editor in the document pane instead of the plain-text editor. The custom editor is implemented as a webview backed by TipTap (a ProseMirror-based rich editor).
+-   **A language registration** for `.hd`, so the file appears with the HD icon in the explorer and so VS Code knows the file type.
+-   **Slash commands** available via the command palette (**Ctrl+Shift+P**):
+    -   `HD: Copy as Markdown` — emits the current document's body as Markdown, with raw-HTML fallback for elements that don't round-trip.
+    -   `HD: Regenerate Document ID` — reminds you how to force a fresh `id` in the frontmatter (clear the value and reopen).
+-   **A rename hook** on workspace file events: when a `.hd` file is renamed or moved in the explorer, the extension moves its asset folder to match so internal asset references stay valid.
+
+## Installing the extension
+
+From the project root, in order:
+
+1.  Install dependencies once: `npm install`
+2.  Build the bundle: `npm run build`
+3.  Package it: `npx @vscode/vsce package`
+4.  Install into your main VS Code: `code --install-extension hd-editor-0.1.0.vsix --force`
+5.  Reload VS Code: **Ctrl+Shift+P** → "Developer: Reload Window".
+
+For ongoing iteration the build / package / install steps can be chained:
+
+```
+npm run build; npx @vscode/vsce package; code --install-extension hd-editor-0.1.0.vsix --force
+```
+
+## Workspace conventions the extension follows
+
+-   **Asset folders** live under `<workspace>/.hd/<mirrored-path>/<id>/`. The workspace is identified by the presence of a top-level `.hd` directory; if none exists, the extension creates it the first time you add an asset. See [Assets](/assets) for full detail.
+-   **Document IDs** are written into the frontmatter on first open. Two documents must not share an id — the extension auto-detects duplicates (e.g., after duplicating a file in the explorer) and regenerates the new file's id on next open.
+-   **Sync configuration** lives in `hd-sync.json` inside the source directory it controls. The `/hd:sync` command (part of the `hd` Claude plugin, not the extension itself) discovers these files and runs the conversion. See [Sync to External Platforms](/sync).
+
+## What the extension does not do
+
+-   **Render HTML at runtime.** The editor displays the document as a WYSIWYG surface — it is not a browser. To publish content for readers, sync to an external platform like Nextra.
+-   **Execute scripts or stylesheets.** HD is body-only HTML, and the editor enforces the allow-list. Pasted content from external apps is sanitized on the way in.
+-   **Manage the publish pipeline.** The `/hd:sync` command and its converters live in the separate `hd` Claude plugin. The extension authors the source; the plugin publishes it.
+
+## Where to go next
+
+-   [Editor Features](/editor) — toolbar, table manipulation, paste behavior, clipboard interop.
+-   [Use Cases](/use-cases) — common ways teams use HD: user-facing documentation, internal tracking, AI-assisted notes.
+-   [Getting Started](/getting-started) — install steps and first-document walkthrough.

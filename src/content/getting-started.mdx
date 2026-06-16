@@ -1,0 +1,53 @@
+---
+title: Getting Started
+date: "2026-06-13"
+description: Install the HD VS Code extension and create your first document.
+---
+
+# Getting Started
+
+## Install the extension
+
+From the project root, in order:
+
+1.  Install dependencies once: `npm install`
+2.  Build the bundle: `npm run build`
+3.  Package it: `npx @vscode/vsce package`
+4.  Install into your main VS Code: `code --install-extension hd-editor-0.1.0.vsix --force`
+5.  Reload VS Code: **Ctrl+Shift+P** → "Developer: Reload Window".
+
+For ongoing iteration the build / package / install steps can be chained:
+
+```
+npm run build; npx @vscode/vsce package; code --install-extension hd-editor-0.1.0.vsix --force
+```
+
+## Create your first .hd file
+
+Create any file with a `.hd` extension in a workspace. VS Code launches the HD WYSIWYG editor as the default editor for that file. On first open, the editor injects an `id` and a `version` into the frontmatter — you don't need to set them by hand.
+
+If you want to seed your own frontmatter, start the file with a bare YAML fence:
+
+```
+---
+title: My Document
+description: A short description.
+---
+
+<h1>Hello, HD</h1>
+<p>…</p>
+```
+
+## Editor basics
+
+-   **Toolbar** at the top: headings, bold/italic/underline, inline code, code block, links, lists, blockquote, horizontal rule, insert table.
+-   **Tables**: hover near the top to insert columns, near the left to insert rows. Right-click any cell for the full menu (delete column/row, toggle headers, delete table). Hover a column boundary to resize.
+-   **Paste from Markdown**: paste Markdown text — the editor detects it and converts automatically.
+-   **Paste from HTML**: paste HTML from Notion, Linear, or browsers — the editor sanitizes against the HD allow-list.
+-   **Copy as Markdown**: **Ctrl+Shift+P** → "HD: Copy as Markdown".
+
+## Where to go next
+
+-   [Format Specification](/format-spec) for the rules a valid `.hd` file follows.
+-   [Editor Features](/editor) for the full set of editor behaviors.
+-   [Assets](/assets) if you're working with images or other binaries.

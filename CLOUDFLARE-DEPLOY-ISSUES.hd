@@ -1,0 +1,119 @@
+---
+id: 3hvwgpyE6v2zMfhyEeCCXg
+version: 1
+---
+
+<p>Diagnostic record of why Cloudflare Pages' Git-integrated auto-build cannot successfully build this docs site, and why we chose to deploy via local build + Wrangler instead. Preserved so we can revisit and properly fix the CI path later without redoing the investigation.</p>
+
+<h1>Summary</h1>
+<p>Three layered problems surfaced during the initial CF deployment. The first was a configuration mistake we fixed cleanly. The second and third are manifestations of a long-standing npm bug (<a target="_blank" rel="noopener" href="https://github.com/npm/cli/issues/4828">npm/cli#4828</a>) that affects every package with platform-specific native bindings when a lockfile generated on one OS is consumed by <code>npm ci</code> on another OS. Rather than chase per-package workarounds across 20+ docs sites, we sidestepped CI altogether and now deploy from local Windows builds.</p>
+
+<h1>Problem 1 — Engine declared as a file: dependency</h1>
+
+<h2>Symptom</h2>
+<pre><code>Module not found: Can't resolve '@sygnal/nextra-docs-engine'
+./src/mdx-components.tsx</code></pre>
+
+<h2>Cause</h2>
+<p><code>package.json</code> declared:</p>
+<pre><code class="language-json">"@sygnal/nextra-docs-engine": "file:../nextra-docs-engine"</code></pre>
+<p>On dev machines the engine lives as a sibling directory next to each docs project, so the file dep resolves locally. On Cloudflare's build worker only the docs repo is cloned — the sibling doesn't exist, and webpack can't resolve the import.</p>
+
+<h2>Fix applied (resolved permanently)</h2>
+<ol>
+<li>Published <code>@sygnal/nextra-docs-engine</code> to npm at version <code>0.1.0</code> (<a target="_blank" rel="noopener" href="https://www.npmjs.com/package/@sygnal/nextra-docs-engine">npm</a>).</li>
+<li>Changed <code>package.json</code> to <code>"@sygnal/nextra-docs-engine": "^0.1.0"</code>.</li>
+<li>Deleted <code>package-lock.json</code> and the locally-symlinked <code>node_modules/@sygnal</code>, then re-ran <code>npm install</code> so the lockfile resolves the engine from the npm registry rather than the local sibling.</li>
+<li>Committed and pushed.</li>
+</ol>
+<p>This issue is resolved across all docs sites that consume the engine, as long as the engine continues to be published to npm.</p>
+
+<h1>Problem 2 — Linux native bindings missing for @napi-rs/simple-git</h1>
+
+<h2>Symptom</h2>
+<pre><code>Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828).
+    at Object.&lt;anonymous&gt; (/opt/buildhome/repo/node_modules/@napi-rs/simple-git/index.js:500:11)</code></pre>
+<p>Nextra uses <code>@napi-rs/simple-git</code> to read git log timestamps for "last updated" metadata. The package fails to load on the CF Linux build worker.</p>
+
+<h2>Cause</h2>
+<p><code>@napi-rs/simple-git</code> publishes its native bindings as separate per-platform packages, declared as <em>optional dependencies</em> of the parent — <code>@napi-rs/simple-git-win32-x64-msvc</code>, <code>@napi-rs/simple-git-linux-x64-gnu</code>, <code>@napi-rs/simple-git-darwin-arm64</code>, and so on. Only the binding for the current host platform gets installed.</p>
+<p>When <code>npm install</code> runs on Windows, only <code>@napi-rs/simple-git-win32-x64-msvc</code> is written into <code>package-lock.json</code> as a top-level <code>node_modules</code> entry. The Linux variants are referenced only inside the parent package's <code>optionalDependencies</code> map — they have no concrete install entry.</p>
+<p>Cloudflare's build system runs:</p>
+<pre><code>npm clean-install --progress=false</code></pre>
+<p>which is <code>npm ci</code> — strict mode. It installs only the packages with concrete entries in the lockfile. The Linux binding has no entry, so it is silently skipped. <code>npm ci</code> exits 0. The build then fails at compile time when nextra tries to <code>require</code> the missing native module.</p>
+
+<h2>Workarounds attempted and why they failed</h2>
+<ul>
+<li><p><strong>Adding <code>npm install --include=optional --no-save</code> to the build command.</strong> No-op. <code>npm install</code> sees the lockfile as already satisfied — because the Linux binding isn't listed as needed at all, it isn't considered "missing." Output: <code>up to date, audited 464 packages</code>.</p></li>
+<li><p><strong>Pre-build Node script that deleted <code>node_modules/@napi-rs/simple-git</code> and force-reinstalled it.</strong> Worked for that one package. Immediately exposed Problem 3 (same bug, different package).</p></li>
+<li><p><strong>Generating a cross-platform lockfile on Windows with <code>npm install --os=linux --cpu=x64 --include=optional --force</code>.</strong> Added the Linux variants under <code>optionalDependencies</code> mappings, but did not write the corresponding top-level <code>node_modules/...</code> entries with <code>resolved</code> and <code>integrity</code> fields. <code>npm ci</code> on Linux still installed nothing for them. The lockfile remained effectively Windows-only at the install-entry level.</p></li>
+</ul>
+
+<h1>Problem 3 — Linux native bindings missing for sharp</h1>
+
+<h2>Symptom</h2>
+<pre><code>Error: Could not load the "sharp" module using the linux-x64 runtime
+Possible solutions:
+- Ensure optional dependencies can be installed:
+    npm install --include=optional sharp
+- Add platform-specific dependencies:
+    npm install --os=linux --cpu=x64 sharp
+./public/popup.png
+./src/content/index.mdx</code></pre>
+<p>Triggered by Next.js's image loader generating blur placeholders for markdown <code>![](...)</code> images at build time. <code>images.unoptimized: true</code> in <code>next.config.mjs</code> disables runtime optimization but does not stop the blur-placeholder pipeline.</p>
+
+<h2>Cause</h2>
+<p>Identical to Problem 2 — different package, same npm bug. <code>sharp</code>'s native bindings are published as <code>@img/sharp-win32-x64</code>, <code>@img/sharp-linux-x64</code>, etc. Windows-generated lockfile lists only the win32 variant.</p>
+
+<h2>Why we stopped fixing it case-by-case</h2>
+<p>Every package with platform-specific native bindings has this bug. We had already fixed Problem 2 by deleting and reinstalling <code>@napi-rs/simple-git</code>; doing the same for <code>sharp</code> would have worked too, but the next package upgrade or new dependency would have brought a fourth round. Across 20 docs sites this becomes maintenance debt with no end.</p>
+
+<h1>Workarounds NOT attempted (preserved for future)</h1>
+
+<p>If we revisit auto-build via Git integration, these are the documented paths worth investigating in roughly this priority order:</p>
+
+<ol>
+<li><p><strong>Generate the lockfile on Linux.</strong> Run <code>npm install</code> under WSL, a Linux Docker container, or a GitHub Actions job, and commit the resulting <code>package-lock.json</code>. Cloudflare's <code>npm ci</code> would then succeed because the Linux variants would have proper install entries.</p>
+<p>Tradeoff: any developer who runs <code>npm install</code> on Windows and commits the resulting lockfile re-breaks CF. Brittle without an enforced workflow.</p></li>
+
+<li><p><strong>Cloudflare's <code>SKIP_DEPENDENCY_INSTALL=1</code> env var plus a custom install command.</strong> <a target="_blank" rel="noopener" href="https://developers.cloudflare.com/pages/configuration/build-image/">Documented</a> mechanism to disable CF's automatic <code>npm clean-install</code>. Build command becomes something like:</p>
+<pre><code class="language-powershell">npm install --include=optional &amp;&amp; npm run build</code></pre>
+<p>Plain <code>npm install</code> (unlike <code>npm ci</code>) reconciles against the actual runtime platform and pulls Linux bindings. Mechanism is sound and Cloudflare-documented, but we did not verify the specific sharp + napi-rs case end-to-end.</p></li>
+
+<li><p><strong>Migrate to pnpm.</strong> pnpm's lockfile records optional deps for all platforms by design. Drops the bug entirely. Requires switching off npm and adjusting every project's tooling.</p></li>
+
+<li><p><strong>Run the build in GitHub Actions, deploy with Wrangler from CI.</strong> Build on Linux (native, no cross-platform lockfile issue), use Wrangler to push the output to Cloudflare Pages. Same direct-upload mechanism we now use locally, just automated.</p></li>
+</ol>
+
+<h1>Current resolution</h1>
+
+<p>We build locally on a Windows dev machine — where the lockfile matches the platform and everything Just Works — and push the <code>out/</code> directory directly to Cloudflare Pages via Wrangler. The Pages project remains Git-connected so the dashboard still shows the source repo, but automatic deployments are disabled at the Branch control level. See CLOUDFLARE-DEPLOY.hd for the SOP.</p>
+
+<h2>Tradeoffs accepted</h2>
+<ul>
+<li>No automatic deploys on <code>git push</code></li>
+<li>No automatic PR preview deploys (manual <code>wrangler pages deploy --branch=preview</code> only)</li>
+<li>Deploys require a working dev machine; not reproducible from cold CI</li>
+<li>Build correctness depends on the dev machine's lockfile state being clean</li>
+</ul>
+
+<h2>When this approach scales</h2>
+<p>Low-frequency publishing across many docs sites, where deploys are batched with content edits done by a small set of writers, all on similar dev environments. Matches our situation across the 20-site migration.</p>
+
+<h2>When to revisit</h2>
+<ul>
+<li>If we want PR preview links for external editors</li>
+<li>If publishing cadence increases to multiple times per day across many sites</li>
+<li>If we want to enforce "the deploy that went out matches the commit on main" — currently those can drift if someone deploys uncommitted local changes</li>
+</ul>
+<p>The recommended path at that point: GitHub Actions workflow that runs the build on Linux and uses Wrangler to deploy. Preserves all the wins of direct upload while bringing back automation and auditability.</p>
+
+<h1>References</h1>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/npm/cli/issues/4828">npm/cli#4828 — Optional dependencies and lockfile cross-platform bug</a></li>
+<li><a target="_blank" rel="noopener" href="https://developers.cloudflare.com/pages/configuration/build-image/">Cloudflare Pages build image documentation (SKIP_DEPENDENCY_INSTALL)</a></li>
+<li><a target="_blank" rel="noopener" href="https://developers.cloudflare.com/pages/configuration/git-integration/">Cloudflare Pages Git integration (disabling auto-deploys, switching to Wrangler)</a></li>
+<li><a target="_blank" rel="noopener" href="https://developers.cloudflare.com/pages/get-started/direct-upload/">Cloudflare Pages Direct Upload via Wrangler</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/lovell/sharp/issues/3896">sharp #3896 — Cloudflare deployment build error</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/lovell/sharp/issues/3911">sharp #3911 — Could not load the sharp module using the linux-x64 runtime</a></li>
+</ul>

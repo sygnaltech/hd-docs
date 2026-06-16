@@ -1,0 +1,69 @@
+---
+title: Editor Features
+date: "2026-06-13T00:00:00.000Z"
+description: "The HD WYSIWYG editor's toolbar, table manipulation, paste behavior, and clipboard interop."
+---
+
+# Editor Features
+
+## Toolbar
+
+Headings (H1–H3 buttons; H4–H6 via Markdown shortcuts), bold, italic, underline, inline code, code block, link, bullet list, ordered list, blockquote, horizontal rule, insert table.
+
+## Tables
+
+HD tables support the full HTML capability set — `colspan`, `rowspan`, multi-paragraph cells, inline styles, header rows and columns. The editor provides three ways to manipulate them.
+
+### Hover insert
+
+-   **Columns**: hover near the top of a table — within ~28 px above the top edge or anywhere in the header row — to see **+** buttons at every column boundary, including far left and far right. Click any one to insert a column at that boundary.
+    
+-   **Rows**: hover near the left of a table to see **+** buttons at every row boundary, including above the first row and below the last. Click to insert a row.
+    
+
+### Right-click menu
+
+Right-click any table cell for the full menu:
+
+-   Insert column before / after / delete column
+    
+-   Insert row above / below / delete row
+    
+-   Toggle header row / header column
+    
+-   Delete table
+    
+
+### Resize columns
+
+Hover within a couple of pixels of a vertical column boundary — the cursor changes to a horizontal resize indicator. Drag to resize. The chosen widths are stored as inline `style`/`colwidth` attributes and round-trip with the document.
+
+## Paste behavior
+
+The paste handler dispatches based on clipboard content type, in this order:
+
+1.  **Image file** — saved to the document's asset folder as `image-N.<ext>`; an `<img />` reference with the bare filename is inserted at the cursor.
+    
+2.  **HTML** — sanitized against the HD allow-list (disallowed elements are unwrapped, disallowed attributes stripped) and inserted. Office-style `StartFragment` / `EndFragment` wrappers are stripped first.
+    
+3.  **Markdown-flavored plain text** — detected by a conservative heuristic (needs at least two distinct Markdown markers across headings, lists, code fences, links, bold, tables); converted via `marked`, sanitized, inserted.
+    
+4.  **Plain text** — falls through to the editor's default plain-text handling. No code-block wrapping.
+    
+
+## Clipboard out
+
+**Ctrl+Shift+P** → "**HD: Copy as Markdown**" copies the document's body as Markdown. Elements that round-trip cleanly are emitted as Markdown; everything else is emitted as raw HTML inside the Markdown so no content is lost. The per-element round-trip status is documented in [format-spec.hd](/format-spec).
+
+## Document identity
+
+Every `.hd` file gets a 22-character base62 `id` in its frontmatter on first open. The id is stable across renames and moves and is what asset folders are keyed by.
+
+-   To force regeneration (e.g., when using a template), clear the `id:` value and reopen the file.
+    
+-   If you duplicate an `.hd` file in the explorer, the editor detects the duplicate id on next open and regenerates the new file's id automatically.
+    
+
+## Format version
+
+Documents carry a `version` field in their frontmatter. The current version is `1`. The editor injects `version: 1` on first open if the field is missing. A missing or absent version is interpreted as the latest version.

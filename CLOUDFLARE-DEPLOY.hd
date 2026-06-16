@@ -1,0 +1,68 @@
+---
+id: 7FCOILHKt3UgBDf6khapP5
+version: 1
+---
+
+<p>Authoritative SOP for deploying Sygnal Devmode docs to Cloudflare Pages. We deploy by building locally and pushing the output directly with Wrangler. We do <em>not</em> use Cloudflare's Git-integrated auto-build because of a chronic npm cross-platform lockfile issue documented in CLOUDFLARE-DEPLOY-ISSUES.hd.</p>
+
+<h1>One-time setup</h1>
+
+<h2>1. Disable Git auto-deploys in the Cloudflare dashboard</h2>
+<p>The project remains connected to GitHub (so the link in the dashboard still shows the repo), but Cloudflare will not try to build on push.</p>
+<ol>
+<li>Open the Pages project → Settings → Build &amp; deployments → Branch control → Edit</li>
+<li>Toggle off <strong>Enable automatic production branch deployments</strong></li>
+<li>Set <strong>Preview branch</strong> to <strong>None (Disable automatic branch deployments)</strong></li>
+<li>Save</li>
+</ol>
+<p>The currently-deployed site stays live. The custom domain stays attached. Nothing user-visible changes — only future GitHub pushes stop triggering broken CI builds.</p>
+
+<h2>2. Install and authenticate Wrangler</h2>
+<pre><code class="language-powershell">npm install -g wrangler
+wrangler login</code></pre>
+<p>Wrangler opens a browser tab for OAuth. Approve. Credentials persist on this machine.</p>
+
+<h1>Regular deployment</h1>
+
+<h2>1. Build locally</h2>
+<pre><code class="language-powershell">npm run build</code></pre>
+<p>Output goes to <code>out/</code>. The build runs cleanly on the dev machine because the <code>package-lock.json</code> was generated here and matches this platform's native bindings.</p>
+<p>Optional sanity check before deploying:</p>
+<pre><code class="language-powershell">npx serve out</code></pre>
+
+<h2>2. Deploy to production</h2>
+<pre><code class="language-powershell">npx wrangler pages deploy out --project-name=devmode-docs --branch=main</code></pre>
+<p>The <code>--branch=main</code> flag is what makes this a <em>production</em> deploy (it overrides Wrangler's git-branch inference). Wrangler uploads the static output, Cloudflare promotes it on the production domain within seconds.</p>
+
+<h2>3. Preview deploy (no production rollout)</h2>
+<pre><code class="language-powershell">npx wrangler pages deploy out --project-name=devmode-docs --branch=preview</code></pre>
+<p>Returns a unique URL of the form <code>https://&lt;hash&gt;.devmode-docs.pages.dev</code>. Production is untouched. Use any branch name other than <code>main</code> — Cloudflare treats every non-production branch as a preview.</p>
+
+<h1>Rollback</h1>
+<p>Every Wrangler deploy is preserved by Cloudflare Pages as a separate deployment.</p>
+<ol>
+<li>Pages project → Deployments</li>
+<li>Find a known-good prior deploy</li>
+<li>Three-dot menu → Rollback to this deployment</li>
+</ol>
+<p>Production re-points instantly. No rebuild needed.</p>
+
+<h1>Custom domain</h1>
+<p>Configured at the project level under Custom domains. <strong>Not affected by deploy method.</strong> Stays attached whether deploys come from Git auto-build or Wrangler direct upload.</p>
+
+<h1>Per-project values</h1>
+<ul>
+<li><strong>Project name</strong>: <code>devmode-docs</code></li>
+<li><strong>Production branch</strong>: <code>main</code></li>
+<li><strong>Build output directory</strong>: <code>out</code></li>
+<li><strong>Dashboard</strong>: <a target="_blank" rel="noopener" href="https://dash.cloudflare.com/9095ee3415dc7ee4e497da2a3c8d1992/pages/view/devmode-docs">devmode-docs</a></li>
+</ul>
+
+<h1>Applying this to other docs sites</h1>
+<p>For each docs site in the migration:</p>
+<ol>
+<li>Disable Git auto-deploys via Branch control (steps under One-time setup above)</li>
+<li>Note the project name from the dashboard</li>
+<li>Substitute that project name into the Wrangler command</li>
+</ol>
+<p>The same Wrangler login works for every project on the same Cloudflare account. No per-project auth.</p>

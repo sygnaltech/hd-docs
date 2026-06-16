@@ -1,0 +1,25 @@
+{
+  "name": "my-docs-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && npm run postbuild",
+    "postbuild": "pagefind --site out --output-path out/_pagefind",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@sygnal/nextra-docs-engine": "^0.1.0",
+    "next": "15.5.4",
+    "nextra": "4.6.0",
+    "nextra-theme-docs": "4.6.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "pagefind": "^1.2.0",
+    "typescript": "^5.6.0"
+  }
+}

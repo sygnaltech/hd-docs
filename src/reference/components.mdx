@@ -1,0 +1,209 @@
+---
+title: Components Reference
+description: Complete reference of Nextra components
+---
+
+# Components Reference
+
+This page provides a reference for all built-in Nextra components.
+
+## Import Components
+
+All components are imported from `nextra/components`:
+
+```tsx
+import { Callout, Tabs, Cards } from 'nextra/components'
+```
+
+## Available Components
+
+### Callout
+
+Display callouts with different types:
+
+import { Callout } from 'nextra/components'
+
+<Callout>
+  Default callout - use for general information
+</Callout>
+
+<Callout type="info">
+  Info callout - use for helpful information
+</Callout>
+
+<Callout type="warning">
+  Warning callout - use for important warnings
+</Callout>
+
+<Callout type="error">
+  Error callout - use for critical information
+</Callout>
+
+```tsx
+<Callout type="info">
+  Your content here
+</Callout>
+```
+
+### Steps
+
+Create numbered step-by-step guides:
+
+import { Steps } from 'nextra/components'
+
+<Steps>
+
+### Step One
+Do this first.
+
+### Step Two
+Then do this.
+
+### Step Three
+Finally, do this.
+
+</Steps>
+
+```tsx
+<Steps>
+
+### Step One
+Content...
+
+### Step Two
+Content...
+
+</Steps>
+```
+
+### Tabs
+
+Organize content in tabs:
+
+import { Tabs } from 'nextra/components'
+
+<Tabs items={['React', 'Vue', 'Svelte']}>
+  <Tabs.Tab>
+    ```tsx
+    function App() {
+      return <div>Hello React</div>
+    }
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```vue
+    <template>
+      <div>Hello Vue</div>
+    </template>
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```svelte
+    <div>Hello Svelte</div>
+    ```
+  </Tabs.Tab>
+</Tabs>
+
+```tsx
+<Tabs items={['Tab 1', 'Tab 2']}>
+  <Tabs.Tab>Content 1</Tabs.Tab>
+  <Tabs.Tab>Content 2</Tabs.Tab>
+</Tabs>
+```
+
+### Cards
+
+Create card grids:
+
+import { Cards } from 'nextra/components'
+
+<Cards>
+  <Cards.Card title="Documentation" href="/">
+    Read the docs →
+  </Cards.Card>
+  <Cards.Card title="Examples" href="/basic-features">
+    See examples →
+  </Cards.Card>
+</Cards>
+
+```tsx
+<Cards>
+  <Cards.Card title="Title" href="/path">
+    Description
+  </Cards.Card>
+</Cards>
+```
+
+### FileTree
+
+Display file/folder structures:
+
+import { FileTree } from 'nextra/components'
+
+<FileTree>
+  <FileTree.Folder name="pages" defaultOpen>
+    <FileTree.File name="index.mdx" />
+    <FileTree.File name="about.mdx" />
+    <FileTree.Folder name="docs">
+      <FileTree.File name="introduction.mdx" />
+    </FileTree.Folder>
+  </FileTree.Folder>
+  <FileTree.File name="package.json" />
+</FileTree>
+
+```tsx
+<FileTree>
+  <FileTree.Folder name="src" defaultOpen>
+    <FileTree.File name="index.ts" />
+  </FileTree.Folder>
+</FileTree>
+```
+
+## Code Block Features
+
+### Filename
+
+```tsx filename="example.tsx"
+export default function Example() {
+  return <div>Hello</div>
+}
+```
+
+### Line Highlighting
+
+```js {1,3-5}
+const a = 1
+const b = 2
+const c = 3
+const d = 4
+const e = 5
+```
+
+### Line Numbers
+
+```ts showLineNumbers
+function hello() {
+  console.log('Hello, world!')
+}
+```
+
+### Copy Button
+
+All code blocks have a copy button by default. Try it! →
+
+```bash
+npm install nextra
+```
+
+## Summary
+
+Nextra provides a rich set of components to build beautiful documentation:
+
+- ✅ Callouts for highlighting information
+- ✅ Steps for tutorials
+- ✅ Tabs for alternative content
+- ✅ Cards for navigation
+- ✅ FileTree for structure visualization
+- ✅ Rich code block features
+
+For more details, visit the [official Nextra documentation](https://nextra.site).

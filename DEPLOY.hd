@@ -1,0 +1,8 @@
+---
+id: 7pP0wDSUmJpM6MuXKkZi78
+version: 1
+---
+
+<p></p><h1>Deploy</h1><p></p><pre><code>npm run build
+npx wrangler pages deploy out --project-name=devmode-docs --branch=main</code></pre><p></p><p></p><h1>Alternative Notes</h1><pre><code>npm run build
+npx wrangler pages deploy out --project-name=devmode-docs</code></pre><p></p><ul><li><p>Commit and push</p></li></ul><p>Linked to Github</p><p><a target="_blank" rel="noopener" href="https://dash.cloudflare.com/9095ee3415dc7ee4e497da2a3c8d1992/pages/view/devmode-docs">https://dash.cloudflare.com/9095ee3415dc7ee4e497da2a3c8d1992/pages/view/devmode-docs</a></p><p></p><p></p>
